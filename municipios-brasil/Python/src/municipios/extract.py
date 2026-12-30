@@ -11,16 +11,28 @@ def extract_municipalities():
     municipalities = []
 
     for item in data:
-        uf = item["microrregiao"]["mesorregiao"]["UF"]
-        regiao = uf["regiao"]
+        regiao_intermediaria = item.get("regiao-intermediaria")
+
+        if not regiao_intermediaria:
+            raise ValueError(f"Região intermediária ausente: {item['nome']}")
+
+        uf = regiao_intermediaria.get("UF")
+
+        if not uf:
+            raise ValueError(f"UF não encontrada: {item['nome']}")
+
+        regiao = uf.get("regiao")
+
+        if not regiao:
+            raise ValueError(f"Região não encontrada: {item['nome']}")
 
         municipalities.append({
-            "cod_municipio": item["id"],
+            "cod_municipio": str(item["id"]),
             "nome_municipio": item["nome"],
-            "cod_estado": uf["id"],
+            "cod_estado": str(uf["id"]),
             "sigla_estado": uf["sigla"],
             "nome_estado": uf["nome"],
-            "cod_regiao": regiao["id"],
+            "cod_regiao": str(regiao["id"]),
             "nome_regiao": regiao["nome"]
         })
 
@@ -30,3 +42,4 @@ if __name__ == "__main__":
     df = extract_municipalities()
     print(df.head())
     print(f"\nTotal de municípios: {len(df)}")
+
